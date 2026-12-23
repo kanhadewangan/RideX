@@ -1,355 +1,189 @@
-import Link from "next/link";
-import Image from "next/image";
-import { Car, Star, ChevronRight, Clock, Shield } from "lucide-react";
+"use client"
 
-import { Button } from "@/components/ui/button";
+import { useRef } from "react"
+import Image from "next/image"
+import Link from "next/link"
+import { useRideMotion } from "@/components/landing/use-ride-motion"
+import { ArrowRight, LocateFixed, Wallet, Route, MapPin } from "lucide-react"
+
+import { Logo, SiteHeader } from "@/components/site-header"
+import { WalletButton } from "@/components/wallet/wallet-button"
+import { AccountFragment, Receipt, RateFragment, RouteMap, TrackFragment } from "@/components/landing/visuals"
+import "@/components/landing/landing.css"
+
+const btn =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 font-medium transition hover:-translate-y-px active:translate-y-0 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+const btnPrimary = `${btn} bg-primary text-primary-foreground hover:bg-primary/90`
+const btnGhost = `${btn} border border-border bg-transparent hover:bg-secondary`
+
+const steps = [
+  { title: "Set your pickup", body: "Type an address or drop a pin, pick a car, and see the fare before you confirm." },
+  { title: "Watch the car come to you", body: "Your driver moves on a live map, with an arrival time that counts down to the curb." },
+  { title: "Pay from your wallet", body: "At drop-off, approve one transaction in your Solana wallet. The receipt keeps its signature." },
+]
+
+const cards = [
+  { href: "/tracking", title: "Live ride tracking", body: "Driver, plate and arrival time on one live map you can share.", Visual: TrackFragment },
+  { href: "/feedback", title: "Driver ratings", body: "Stars and a note for your driver after every finished trip.", Visual: RateFragment },
+  { href: "/signup", title: "Your RideX account", body: "Keep your trips and receipts in one place, wallet attached.", Visual: AccountFragment },
+]
+
+const footerCols = [
+  { title: "Ride", links: [["/book", "Book a ride"], ["/tracking", "Track a ride"], ["/rides", "My rides"], ["/feedback", "Rate a ride"]] },
+  { title: "Account", links: [["/login", "Sign in"], ["/signup", "Create an account"], ["/driver", "Drive with RideX"]] },
+]
 
 export default function HomePage() {
+  const page = useRef<HTMLDivElement>(null)
+  useRideMotion(page)
+
   return (
-    <div className="flex flex-col min-h-screen">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center">
-          <Link href="/" className="flex items-center gap-2 font-bold text-xl">
-            <Car className="h-6 w-6" />
-            <span>RideX</span>
-          </Link>
-          <nav className="ml-auto flex gap-4 sm:gap-6 flex-row items-center">
-            <Link
-              href="/book"
-              className="text-sm font-medium hover:underline underline-offset-4"
-            >
-              Book a Ride
+    <div ref={page} className="ride-home">
+      <div className="scroll-progress" aria-hidden />
+      <SiteHeader overlay right={<WalletButton />} />
+      <main id="top" tabIndex={-1} className="lp">
+        <section className="hero relative isolate overflow-hidden">
+          <div className="night-drive" aria-hidden>
+            <Image priority width={1536} height={1024} src="/assets/night.jpg" alt="" />
+            <div className="headlight" />
+          </div>
+          <div className="wrap">
+            <div className="hero-text">
+              <div className="chain"><span aria-hidden><i/><i/><i/></span>Powered by Solana</div>
+              <h1>
+                <span className="hero-line">Ride the city.</span>{" "}
+                <span className="hero-line">Pay in SOL.</span>
+              </h1>
+              <p>Book a ride, track your driver live, and pay straight from your Solana wallet when you arrive.</p>
+              <div className="ride-actions">
+                <Link href="/book" className={btnPrimary}>Book a ride <ArrowRight size={19}/></Link>
+                <Link href="/tracking" className={btnGhost}><LocateFixed size={18}/> Track a ride</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div className="wrap ride-strip">
+          {[
+            {Icon: MapPin, title: "Upfront fares", detail: "See your price before booking", href: "/book"},
+            {Icon: Route, title: "Live tracking", detail: "Follow your driver on the map", href: "/tracking"},
+            {Icon: Wallet, title: "Solana payments", detail: "Approve the fare in your wallet", href: "#pay"},
+          ].map(({Icon, title, detail, href}) => (
+            <Link key={href} href={href} data-section-link={href.startsWith("#") || undefined}>
+              <Icon aria-hidden size={26}/>
+              <div><strong>{title}</strong><p>{detail}</p></div>
             </Link>
-            <Link
-              href="/tracking"
-              className="text-sm font-medium hover:underline underline-offset-4"
-            >
-              Track Ride
-            </Link>
-            <Link
-              href="/feedback"
-              className="text-sm font-medium hover:underline underline-offset-4"
-            >
-              Feedback
-            </Link>
-            <Link href="/login">
-              <Button variant="outline" size="sm">
-                Sign In
-              </Button>
-            </Link>
-            <Link href="/signup">
-              <Button size="sm">Sign Up</Button>
-            </Link>
-          </nav>
+          ))}
         </div>
-      </header>
-      <main className="flex-1">
-        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-gradient-to-b from-background to-muted">
-          <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
-              <div className="flex flex-col justify-center space-y-4">
-                <div className="space-y-2">
-                  <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl hover:text-emerald-200 xl:text-6xl/none">
-                    Your ride, on demand
-                  </h1>
-                  <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    Book a ride in minutes. Track your driver in real-time.
-                    Arrive safely at your destination.
-                  </p>
-                </div>
-                <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Link href="/book">
-                    <Button size="lg" className="w-full">
-                      Book a Ride
-                    </Button>
-                  </Link>
-                  <Link href="#how-it-works">
-                    <Button size="lg" variant="outline" className="w-full">
-                      Learn More
-                    </Button>
-                  </Link>
-                </div>
+
+        {/* How it works: steps beside the route */}
+        <section id="how" tabIndex={-1}>
+          <div className="wrap lp-grid gap-y-8">
+              <div className="col-span-12 md:col-span-5">
+                <h2 className="text-[30px] font-semibold leading-tight md:text-5xl">How RideX works</h2>
+                <ol className="mt-6 space-y-6 md:mt-12 md:space-y-8">
+                  {steps.map((s, i) => (
+                    <li key={s.title}>
+                      <h3 className="text-xl font-medium">
+                        <span className="mr-2 text-primary">0{i + 1}</span>
+                        {s.title}
+                      </h3>
+                      <p className="mt-2 text-muted-foreground">{s.body}</p>
+                    </li>
+                  ))}
+                </ol>
               </div>
-              <div className="relative h-[300px] lg:h-[400px] xl:h-[500px] rounded-xl overflow-hidden">
-                <Image
-                  src="https://res.cloudinary.com/dufjleqeu/image/upload/v1743502061/f34d941aqm0fawqxzvze.jpg"
-                  alt="A car driving through the city"
-                  fill
-                  className="object-cover"
-                  priority
-                />
-              </div>
+            <div className="col-span-12 md:col-span-6 md:col-start-7">
+              <RouteMap />
             </div>
           </div>
         </section>
 
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-background">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">
-                  Why Choose RideX
-                </div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
-                  The smarter way to travel
-                </h2>
-                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Experience the convenience, safety, and reliability of our
-                  ride-booking service.
+        <section id="pay" tabIndex={-1} className="bg-card">
+          <div className="wrap lp-grid gap-y-8">
+              <div className="payment-copy col-span-12 md:col-span-5">
+                <h2 className="text-[30px] font-semibold leading-tight md:text-5xl">Pay from your wallet at drop-off</h2>
+                <p className="mt-6 text-muted-foreground sm:text-lg">
+                  Connect Phantom, Solflare or Backpack once. When the ride ends, RideX asks your wallet to sign the fare and
+                  shows the confirmed transaction on your receipt.
                 </p>
-              </div>
-            </div>
-            <div className="mx-auto grid max-w-5xl items-center gap-6 py-12 lg:grid-cols-3">
-              <div className="flex flex-col items-center space-y-4 rounded-lg border p-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-                  <Clock className="h-6 w-6" />
-                </div>
-                <h3 className="text-xl font-bold">Fast Pickup</h3>
-                <p className="text-center text-muted-foreground">
-                  Our drivers arrive within minutes of your booking, ensuring
-                  you're never kept waiting.
-                </p>
-              </div>
-              <div className="flex flex-col items-center space-y-4 rounded-lg border p-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-                  <Shield className="h-6 w-6" />
-                </div>
-                <h3 className="text-xl font-bold">Safe Rides</h3>
-                <p className="text-center text-muted-foreground">
-                  All our drivers are verified and our vehicles regularly
-                  inspected for your safety.
-                </p>
-              </div>
-              <div className="flex flex-col items-center space-y-4 rounded-lg border p-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-                  <Star className="h-6 w-6" />
-                </div>
-                <h3 className="text-xl font-bold">Top Rated</h3>
-                <p className="text-center text-muted-foreground">
-                  Join thousands of satisfied customers who rate our service 4.8
-                  out of 5 stars.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="how-it-works"
-          className="w-full py-12 md:py-24 lg:py-32 bg-muted"
-        >
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
-                  How it works
-                </h2>
-                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Book a ride in three simple steps
-                </p>
-              </div>
-            </div>
-            <div className="mx-auto grid max-w-5xl items-center gap-6 py-12 lg:grid-cols-3">
-              <div className="relative flex flex-col items-center space-y-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                  1
-                </div>
-                <h3 className="text-xl font-bold">Enter Location</h3>
-                <p className="text-center text-muted-foreground">
-                  Tell us where you are and where you want to go.
-                </p>
-                {/* Arrow for desktop */}
-                <div className="absolute right-0 top-12 hidden lg:block">
-                  <ChevronRight className="h-8 w-8 text-muted-foreground" />
-                </div>
-              </div>
-              <div className="relative flex flex-col items-center space-y-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                  2
-                </div>
-                <h3 className="text-xl font-bold">Book Your Ride</h3>
-                <p className="text-center text-muted-foreground">
-                  Choose your preferred vehicle type and confirm your booking.
-                </p>
-                {/* Arrow for desktop */}
-                <div className="absolute right-0 top-12 hidden lg:block">
-                  <ChevronRight className="h-8 w-8 text-muted-foreground" />
-                </div>
-              </div>
-              <div className="flex flex-col items-center space-y-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                  3
-                </div>
-                <h3 className="text-xl font-bold">Enjoy Your Ride</h3>
-                <p className="text-center text-muted-foreground">
-                  Track your driver in real-time and rate your experience after.
-                </p>
-              </div>
-            </div>
-            <div className="flex justify-center">
-              <Link href="/book">
-                <Button size="lg">Book Now</Button>
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-background">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
-                  What our customers say
-                </h2>
-                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Don't just take our word for it
-                </p>
-              </div>
-            </div>
-            <div className="mx-auto grid max-w-5xl gap-6 py-12 lg:grid-cols-3">
-              <div className="flex flex-col justify-between space-y-4 rounded-lg border p-6">
-                <div className="space-y-2">
-                  <div className="flex items-center">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className="h-4 w-4 fill-primary text-primary"
-                      />
-                    ))}
-                  </div>
-                  <p className="text-muted-foreground">
-                    "I use RideX every day for my commute. The drivers are
-                    always on time and professional."
-                  </p>
-                </div>
-                <div className="flex items-center space-x-4">
-                  <div className="rounded-full bg-muted h-13 w-10 object-cover">
-                    <img
-                      className="rounded-full"
-                      src="https://res.cloudinary.com/dufjleqeu/image/upload/v1743501541/qdotxyziwhqo0eg7sqyp.jpg"
-                      alt=""
-                    />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">Sarah Johnson</p>
-                    <p className="text-xs text-muted-foreground">Model</p>
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-col justify-between space-y-4 rounded-lg border p-6">
-                <div className="space-y-2">
-                  <div className="flex items-center">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className="h-4 w-4 fill-primary text-primary"
-                      />
-                    ))}
-                  </div>
-                  <p className="text-muted-foreground">
-                    "The tracking feature is amazing! I can see exactly when my
-                    ride will arrive."
-                  </p>
-                </div>
-                <div className="flex items-center space-x-4">
-                  <div className="rounded-full object-cover h-13 w-10">
-                    <img
-                      className="rounded-full"
-                      src="https://res.cloudinary.com/dufjleqeu/image/upload/v1743501336/vfuhqhvmlszorenu6lra.jpg"
-                      alt=""
-                    />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">Michael Chen</p>
-                    <p className="text-xs text-muted-foreground">
-                      Business Traveler
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-col justify-between space-y-4 rounded-lg border p-6">
-                <div className="space-y-2">
-                  <div className="flex items-center">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className="h-4 w-4 fill-primary text-primary"
-                      />
-                    ))}
-                  </div>
-                  <p className="text-muted-foreground">
-                    "I feel safe using RideX, even late at night. The drivers
-                    are vetted and the cars are clean."
-                  </p>
-                </div>
-                <div className="flex items-center space-x-4">
-                  <div className="rounded-full bg-muted  h-13 w-10">
-                    <img
-                      className=" rounded-full"
-                      src="https://res.cloudinary.com/dufjleqeu/image/upload/v1743501680/osvfqyd3lnb65jezcthu.jpg"
-                      alt=""
-                    />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium">Jessica Williams</p>
-                    <p className="text-xs text-muted-foreground">Developer</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-muted">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
-                  Ready to get started?
-                </h2>
-                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Download our app or book directly from our website
-                </p>
-              </div>
-              <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                <Link href="/book">
-                  <Button size="lg">Book a Ride Now</Button>
+                <Link href="/signup" className={`${btnGhost} mt-8 max-sm:hidden`}>
+                  Create an account
                 </Link>
-                <Button size="lg" variant="outline">
-                  Download App
-                </Button>
               </div>
+              <div className="col-span-12 md:col-span-6 md:col-start-7">
+                <Receipt />
+              </div>
+          </div>
+        </section>
+
+        {/* Linked cards, each with its own fragment */}
+        <section id="after" tabIndex={-1}>
+          <div className="wrap">
+            <h2 className="text-[30px] font-semibold leading-tight md:text-5xl">Everything after you book</h2>
+            <div className="mt-8 grid grid-cols-1 gap-3 md:mt-12 md:grid-cols-3 md:gap-6">
+              {cards.map(({ href, title, body, Visual }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="group flex min-w-0 flex-col rounded-[20px] border border-border bg-card p-6 transition hover:-translate-y-0.5 hover:border-primary/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <h3 className="text-xl font-medium">{title}</h3>
+                  <p className="mb-6 mt-2 text-muted-foreground">{body}</p>
+                  <Visual />
+                </Link>
+              ))}
             </div>
           </div>
         </section>
       </main>
-      <footer className="w-full border-t py-6 md:py-0">
-        <div className="container flex flex-col items-center justify-between gap-4 md:h-24 md:flex-row">
-          <p className="text-center text-sm leading-loose text-muted-foreground md:text-left">
-            © 2025 RideX. All rights reserved.
-          </p>
-          <div className="flex gap-4">
-            <Link
-              href="#"
-              className="text-sm font-medium hover:underline underline-offset-4"
-            >
-              Terms
-            </Link>
-            <Link
-              href="#"
-              className="text-sm font-medium hover:underline underline-offset-4"
-            >
-              Privacy
-            </Link>
-            <Link
-              href="#"
-              className="text-sm font-medium hover:underline underline-offset-4"
-            >
-              Contact
-            </Link>
+
+      <footer className="closing">
+        <svg className="footer-road" viewBox="0 0 1000 210" preserveAspectRatio="none" aria-hidden>
+          <defs>
+            <linearGradient id="road-light">
+              <stop stopColor="#b78bff" stopOpacity="0" />
+              <stop offset=".45" stopColor="#9969ff" />
+              <stop offset="1" stopColor="#54efea" />
+            </linearGradient>
+          </defs>
+          {[0, 8, 22].map((shift) => (
+            <path key={shift} d={`M0 195 C410 195 410 ${shift} 1000 ${shift + 15}`} pathLength="1"
+              fill="none" stroke="url(#road-light)" strokeDasharray="1" strokeDashoffset="0" />
+          ))}
+        </svg>
+        <div className="wrap">
+          <div className="last-stop">
+            <h2>Where to <span>next?</span></h2>
+            <div>
+              <Link href="/book" className={btnPrimary}>Book a ride <ArrowRight size={18}/></Link>
+            </div>
+          </div>
+          <div className="footer-links">
+            <div>
+              <Logo />
+              <p className="mt-4 max-w-64 text-muted-foreground">City rides paid directly from your Solana wallet.</p>
+            </div>
+            {footerCols.map(({title, links}) => (
+              <div key={title}>
+                <h3 className="mb-3 font-semibold">{title}</h3>
+                {links.map(([href, label]) => (
+                  <Link key={href} href={href} className="block py-2 text-sm text-muted-foreground hover:text-primary">{label}</Link>
+                ))}
+              </div>
+            ))}
+            <div>
+              <h3 className="mb-3 font-semibold">Explore</h3>
+              <Link data-section-link href="#how">How it works</Link>
+              <Link data-section-link href="#pay">Solana payments</Link>
+              <Link data-section-link href="#after">Ride features</Link>
+            </div>
+          </div>
+          <div className="footer-base">
+            <small>© {new Date().getFullYear()} RideX</small>
+            <Link data-section-link href="#top">Back to top ↑</Link>
           </div>
         </div>
       </footer>
     </div>
-  );
+  )
 }

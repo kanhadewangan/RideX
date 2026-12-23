@@ -1,0 +1,19 @@
+name: ridex-local
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ridex
+      POSTGRES_DB: ridex
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run node scripts/setup-local.mjs first}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - ride_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ridex -d ridex"]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+volumes:
+  ride_data:

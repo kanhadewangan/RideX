@@ -1,31 +1,116 @@
 generator client {
-    provider = "prisma-client-js"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-    provider = "postgresql"
-    url      = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-    id        Int     @id @default(autoincrement())
-    name      String?
-    email     String  @unique
-    passsword String
-    ride      Ride[]
+  id           Int     @id @default(autoincrement())
+  name         String?
+  email        String  @unique
+  passwordHash String
+  rider        Rider?
+}
+
+// One pending sign-in nonce per wallet; consumed on successful verify.
+model AuthNonce {
+  walletAddress String   @id
+  riderId       String?
+  nonce         String
+  expiresAt     DateTime
+}
+
+model Session {
+  tokenHash String   @id
+  riderId   String
+  rider     Rider    @relation(fields: [riderId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+  @@index([riderId])
+}
+
+model Rider {
+  id            String    @id @default(cuid())
+  walletAddress String?   @unique
+  name          String?
+  phone         String?
+  rating        Float     @default(5)
+  createdAt     DateTime  @default(now())
+  userId        Int?      @unique
+  user          User?     @relation(fields: [userId], references: [id])
+  sessions      Session[]
+  rides         Ride[]
+}
+
+model Driver {
+  id            String   @id @default(cuid())
+  walletAddress String   @unique
+  name          String
+  vehicle       String
+  plate         String
+  rating        Float    @default(5)
+  isAvailable   Boolean  @default(true)
+  lat           Float?
+  lng           Float?
+  createdAt     DateTime @default(now())
+  rides         Ride[]
+}
+
+enum RideType {
+  ECONOMY
+  COMFORT
+  PREMIUM
+}
+
+enum RideStatus {
+  REQUESTED
+  ACCEPTED
+  ARRIVING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
 }
 
 model Ride {
-    id             Int      @id @default(autoincrement())
-    name           String?
-    description    String?
-    startDate      DateTime
-    endDate        DateTime
-    startLocation  String
-    endingLocation String
-    price          Float
-    seats          Int
-    mobile         String
-    userId         Int
-    user           User     @relation(fields: [userId], references: [id])
+  id                 String           @id @default(cuid())
+  riderId            String
+  rider              Rider            @relation(fields: [riderId], references: [id])
+  driverId           String?
+  driver             Driver?          @relation(fields: [driverId], references: [id])
+  pickupAddress      String
+  pickupLat          Float
+  pickupLng          Float
+  dropoffAddress     String
+  dropoffLat         Float
+  dropoffLng         Float
+  rideType           RideType
+  status             RideStatus       @default(REQUESTED)
+  fareLamports       BigInt
+  distanceKm         Float
+  paymentTxSignature String?          @unique
+  paidAt             DateTime?
+  rating             Int?
+  feedback           String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  trackPoints        RideTrackPoint[]
+
+  @@index([riderId, createdAt])
+  @@index([driverId])
+  @@index([status, createdAt])
+}
+
+model RideTrackPoint {
+  id         Int      @id @default(autoincrement())
+  rideId     String
+  ride       Ride     @relation(fields: [rideId], references: [id], onDelete: Cascade)
+  lat        Float
+  lng        Float
+  recordedAt DateTime @default(now())
+
+  @@index([rideId, recordedAt])
 }

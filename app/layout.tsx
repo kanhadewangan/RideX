@@ -1,9 +1,12 @@
 import type React from "react"
 import "@/app/globals.css"
-import { Inter } from "next/font/google"
+import { Inter, Space_Grotesk } from "next/font/google"
+import { SmoothScroll } from "@/components/smooth-scroll"
 import { ThemeProvider } from "@/components/theme-provider"
+import { SolanaProviders } from "@/components/wallet/providers"
 
-const inter = Inter({ subsets: ["latin"] })
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
+const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-display" })
 
 export const metadata = {
   title: "RideX - Book Your Ride",
@@ -17,10 +20,12 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          {children}
+    <html lang="en" suppressHydrationWarning>
+      <body className={`${inter.variable} ${display.variable}`}>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+          <SolanaProviders>
+            <SmoothScroll>{children}</SmoothScroll>
+          </SolanaProviders>
         </ThemeProvider>
       </body>
     </html>

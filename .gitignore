@@ -25,3 +25,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!.env.example
+
+# Local tooling, browser captures and macOS metadata
+.DS_Store
+/.agents/skills/
+/.taste-skill/
+/.pnpm-store/
+/previews/
